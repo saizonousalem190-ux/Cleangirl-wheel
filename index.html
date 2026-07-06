@@ -8,49 +8,33 @@
 
 <style>
 
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
 body{
 display:flex;
+flex-direction:column;
 justify-content:center;
 align-items:center;
-height:100vh;
-background:#f8f5ff;
-font-family:Arial,sans-serif;
-flex-direction:column;
+min-height:100vh;
+background:#f8f4ff;
+padding:20px;
 }
 
 h1{
 color:#6b46ff;
+margin-bottom:20px;
+text-align:center;
 }
 
-.wheel{
-width:320px;
-height:320px;
-border-radius:50%;
-border:8px solid #fff;
-position:relative;
-overflow:hidden;
-transition:5s;
-background:
-conic-gradient(
-#6b46ff 0deg 60deg,
-#9f7aea 60deg 120deg,
-#c084fc 120deg 180deg,
-#6b46ff 180deg 240deg,
-#9f7aea 240deg 300deg,
-#c084fc 300deg 360deg
-);
-}
-
-.center{
-position:absolute;
-width:70px;
-height:70px;
-background:white;
-border-radius:50%;
-top:50%;
-left:50%;
-transform:translate(-50%,-50%);
-z-index:10;
+.subtitle{
+color:#555;
+margin-bottom:30px;
+text-align:center;
 }
 
 .pointer{
@@ -58,26 +42,91 @@ width:0;
 height:0;
 border-left:20px solid transparent;
 border-right:20px solid transparent;
-border-top:40px solid red;
+border-top:35px solid #ff3b30;
 margin-bottom:10px;
+z-index:10;
+}
+
+.wheel-container{
+position:relative;
+}
+
+.wheel{
+width:320px;
+height:320px;
+border-radius:50%;
+border:8px solid white;
+box-shadow:0 0 20px rgba(0,0,0,0.15);
+transition:transform 5s ease-out;
+position:relative;
+overflow:hidden;
+
+background:
+conic-gradient(
+#6b46ff 0deg 60deg,
+#9f7aea 60deg 120deg,
+#c084fc 120deg 180deg,
+#7c3aed 180deg 240deg,
+#8b5cf6 240deg 300deg,
+#a855f7 300deg 360deg
+);
+}
+
+.center{
+position:absolute;
+width:80px;
+height:80px;
+background:white;
+border-radius:50%;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+z-index:5;
+display:flex;
+align-items:center;
+justify-content:center;
+font-weight:bold;
+color:#6b46ff;
+}
+
+.segment{
+position:absolute;
+left:50%;
+top:50%;
+transform-origin:0 0;
+font-size:14px;
+font-weight:bold;
+color:white;
 }
 
 button{
 margin-top:25px;
-padding:15px 30px;
+padding:15px 35px;
+font-size:18px;
 border:none;
+border-radius:30px;
 background:#6b46ff;
 color:white;
-border-radius:25px;
-font-size:18px;
 cursor:pointer;
+}
+
+button:hover{
+opacity:0.9;
 }
 
 #result{
 margin-top:25px;
-font-size:24px;
+font-size:22px;
 font-weight:bold;
+text-align:center;
 color:#333;
+}
+
+.note{
+margin-top:10px;
+font-size:14px;
+color:#777;
+text-align:center;
 }
 
 </style>
@@ -85,40 +134,108 @@ color:#333;
 
 <body>
 
+<h1>🎁 SkinPlay Clean Girl</h1>
+
+<p class="subtitle">
+Tournez la roue et gagnez une réduction !
+</p>
+
 <div class="pointer"></div>
 
+<div class="wheel-container">
+
 <div class="wheel" id="wheel">
-<div class="center"></div>
+
+<div class="segment" style="transform:rotate(30deg) translate(110px);">
+500
 </div>
 
-<button onclick="spinWheel()">Tourner la roue</button>
+<div class="segment" style="transform:rotate(90deg) translate(110px);">
+500
+</div>
+
+<div class="segment" style="transform:rotate(150deg) translate(110px);">
+1000
+</div>
+
+<div class="segment" style="transform:rotate(210deg) translate(110px);">
+1000
+</div>
+
+<div class="segment" style="transform:rotate(270deg) translate(110px);">
+1500
+</div>
+
+<div class="segment" style="transform:rotate(330deg) translate(110px);">
+2000
+</div>
+
+<div class="center">
+CG
+</div>
+
+</div>
+
+</div>
+
+<button onclick="spinWheel()" id="spinBtn">
+Tourner la roue
+</button>
 
 <div id="result"></div>
 
+<div class="note">
+1 participation par client
+</div>
+
 <script>
+
+let spinning = false;
+
+function generateCode() {
+return "CG-" + Math.floor(100000 + Math.random()*900000);
+}
 
 function spinWheel(){
 
-const wheel = document.getElementById("wheel");
+if(spinning) return;
 
-const prizes = [
-"5% OFF - Code GLOW5",
-"10% OFF - Code GLOW10",
-"15% OFF - Code GLOW15",
-"20% OFF - Code GLOW20",
-"30% OFF - Code GLOW30",
-"50% OFF - Code GLOW50"
+spinning = true;
+
+const wheel = document.getElementById("wheel");
+const button = document.getElementById("spinBtn");
+
+button.disabled = true;
+
+const rewards = [
+"500 FCFA",
+"500 FCFA",
+"1000 FCFA",
+"1000 FCFA",
+"1500 FCFA",
+"2000 FCFA"
 ];
 
-const random = Math.floor(Math.random()*6);
+const selected = Math.floor(Math.random()*rewards.length);
 
-const rotation = 3600 + (random * 60);
+const rotation = 3600 + (selected * 60);
 
-wheel.style.transform = "rotate(" + rotation + "deg)";
+wheel.style.transform =
+"rotate(" + rotation + "deg)";
 
 setTimeout(()=>{
+
+const code = generateCode();
+
 document.getElementById("result").innerHTML =
-"🎉 " + prizes[random];
+`
+🎉 Félicitations !<br><br>
+Vous avez gagné : <b>${rewards[selected]}</b><br><br>
+Code : <b>${code}</b>
+`;
+
+spinning = false;
+
 },5000);
 
 }
