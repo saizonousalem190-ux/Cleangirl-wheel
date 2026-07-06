@@ -27,13 +27,13 @@ padding:20px;
 
 h1{
 color:#6b46ff;
-margin-bottom:20px;
+margin-bottom:10px;
 text-align:center;
 }
 
 .subtitle{
 color:#555;
-margin-bottom:30px;
+margin-bottom:25px;
 text-align:center;
 }
 
@@ -44,11 +44,6 @@ border-left:20px solid transparent;
 border-right:20px solid transparent;
 border-top:35px solid #ff3b30;
 margin-bottom:10px;
-z-index:10;
-}
-
-.wheel-container{
-position:relative;
 }
 
 .wheel{
@@ -56,7 +51,7 @@ width:320px;
 height:320px;
 border-radius:50%;
 border:8px solid white;
-box-shadow:0 0 20px rgba(0,0,0,0.15);
+box-shadow:0 0 25px rgba(0,0,0,0.15);
 transition:transform 5s ease-out;
 position:relative;
 overflow:hidden;
@@ -81,22 +76,12 @@ border-radius:50%;
 top:50%;
 left:50%;
 transform:translate(-50%,-50%);
-z-index:5;
 display:flex;
-align-items:center;
 justify-content:center;
+align-items:center;
 font-weight:bold;
 color:#6b46ff;
-}
-
-.segment{
-position:absolute;
-left:50%;
-top:50%;
-transform-origin:0 0;
-font-size:14px;
-font-weight:bold;
-color:white;
+z-index:10;
 }
 
 button{
@@ -110,8 +95,9 @@ color:white;
 cursor:pointer;
 }
 
-button:hover{
-opacity:0.9;
+button:disabled{
+opacity:0.5;
+cursor:not-allowed;
 }
 
 #result{
@@ -120,13 +106,20 @@ font-size:22px;
 font-weight:bold;
 text-align:center;
 color:#333;
+max-width:500px;
 }
 
 .note{
-margin-top:10px;
-font-size:14px;
+margin-top:15px;
 color:#777;
+font-size:14px;
 text-align:center;
+}
+
+.code{
+color:#6b46ff;
+font-size:26px;
+font-weight:bold;
 }
 
 </style>
@@ -137,104 +130,128 @@ text-align:center;
 <h1>🎁 SkinPlay Clean Girl</h1>
 
 <p class="subtitle">
-Tournez la roue et gagnez une réduction !
+Tournez la roue et tentez votre chance !
 </p>
 
 <div class="pointer"></div>
 
-<div class="wheel-container">
-
 <div class="wheel" id="wheel">
-
-<div class="segment" style="transform:rotate(30deg) translate(110px);">
-500
+<div class="center">CG</div>
 </div>
 
-<div class="segment" style="transform:rotate(90deg) translate(110px);">
-500
-</div>
-
-<div class="segment" style="transform:rotate(150deg) translate(110px);">
-1000
-</div>
-
-<div class="segment" style="transform:rotate(210deg) translate(110px);">
-1000
-</div>
-
-<div class="segment" style="transform:rotate(270deg) translate(110px);">
-1500
-</div>
-
-<div class="segment" style="transform:rotate(330deg) translate(110px);">
-2000
-</div>
-
-<div class="center">
-CG
-</div>
-
-</div>
-
-</div>
-
-<button onclick="spinWheel()" id="spinBtn">
+<button id="spinBtn" onclick="spinWheel()">
 Tourner la roue
 </button>
 
 <div id="result"></div>
 
 <div class="note">
-1 participation par client
+Une seule participation par appareil.
 </div>
 
 <script>
 
-let spinning = false;
+if(localStorage.getItem("cg_played")){
+document.getElementById("spinBtn").disabled = true;
 
-function generateCode() {
+document.getElementById("result").innerHTML = `
+❌ Vous avez déjà utilisé votre tentative.
+<br><br>
+Merci d'avoir participé à SkinPlay.
+`;
+}
+
+function generateCode(){
 return "CG-" + Math.floor(100000 + Math.random()*900000);
 }
 
 function spinWheel(){
 
-if(spinning) return;
-
-spinning = true;
+if(localStorage.getItem("cg_played")){
+return;
+}
 
 const wheel = document.getElementById("wheel");
-const button = document.getElementById("spinBtn");
+const btn = document.getElementById("spinBtn");
 
-button.disabled = true;
+btn.disabled = true;
 
 const rewards = [
+
+"0 FCFA",
+"0 FCFA",
+"0 FCFA",
+"0 FCFA",
+
 "500 FCFA",
 "500 FCFA",
+"500 FCFA",
+
+"700 FCFA",
+"700 FCFA",
+
+"900 FCFA",
+
 "1000 FCFA",
-"1000 FCFA",
-"1500 FCFA",
-"2000 FCFA"
+
+"1500 FCFA"
+
 ];
 
-const selected = Math.floor(Math.random()*rewards.length);
+const selected =
+Math.floor(Math.random()*rewards.length);
 
-const rotation = 3600 + (selected * 60);
+const reward = rewards[selected];
+
+const rotation =
+3600 + Math.floor(Math.random()*360);
 
 wheel.style.transform =
-"rotate(" + rotation + "deg)";
+`rotate(${rotation}deg)`;
 
 setTimeout(()=>{
 
+localStorage.setItem("cg_played","true");
+
 const code = generateCode();
 
-document.getElementById("result").innerHTML =
-`
-🎉 Félicitations !<br><br>
-Vous avez gagné : <b>${rewards[selected]}</b><br><br>
-Code : <b>${code}</b>
+if(reward === "0 FCFA"){
+
+document.getElementById("result").innerHTML = `
+😅 Pas de réduction cette fois.
+
+<br><br>
+
+Revenez bientôt découvrir nos nouveautés.
 `;
 
-spinning = false;
+}else{
+
+document.getElementById("result").innerHTML = `
+🎉 Félicitations !
+
+<br><br>
+
+Vous avez gagné :
+
+<br>
+
+<b>${reward}</b>
+
+<br><br>
+
+Votre code :
+
+<br>
+
+<span class="code">${code}</span>
+
+<br><br>
+
+Présentez ce code lors de votre commande.
+`;
+
+}
 
 },5000);
 
